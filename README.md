@@ -124,6 +124,10 @@ Reducing churn by just **5% can increase profits by 25–95%**. This solution he
 | Random Forest       | 0.86     | 0.83      | 0.79   | 0.81     | 0.90 |
 
 **Best Model:** Random Forest Classifier
+<img width="1160" height="775" alt="Screenshot 2026-05-01 150927" src="https://github.com/user-attachments/assets/c497f6e0-3804-4613-850c-e6b248be5fb1" />
+<img width="1165" height="656" alt="Screenshot 2026-05-01 150953" src="https://github.com/user-attachments/assets/2072e212-3bf2-48bb-b134-23a52fbfd43e" />
+<img width="1035" height="1027" alt="Screenshot 2026-05-01 151015" src="https://github.com/user-attachments/assets/1ba4a3dd-54e7-4377-8695-85d22fd7127b" />
+
 
 ---
 
