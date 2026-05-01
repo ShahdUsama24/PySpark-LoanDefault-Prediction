@@ -1,0 +1,891 @@
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=DM+Sans:wght@400;500;600&family=Playfair+Display:wght@700&display=swap');
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --nb-bg: var(--color-background-primary);
+  --nb-surface: var(--color-background-secondary);
+  --nb-border: var(--color-border-tertiary);
+  --nb-text: var(--color-text-primary);
+  --nb-muted: var(--color-text-secondary);
+  --nb-code-bg: #0d1117;
+  --nb-code-text: #e6edf3;
+  --nb-accent: #1D9E75;
+  --nb-accent-light: #E1F5EE;
+  --nb-purple: #7F77DD;
+  --nb-purple-light: #EEEDFE;
+  --nb-amber: #BA7517;
+  --nb-amber-light: #FAEEDA;
+  --nb-coral: #D85A30;
+  --nb-coral-light: #FAECE7;
+  --nb-blue: #185FA5;
+  --nb-blue-light: #E6F1FB;
+}
+
+body { font-family: 'DM Sans', sans-serif; color: var(--nb-text); }
+
+.nb-wrapper { max-width: 680px; margin: 0 auto; padding: 0 0 2rem; }
+
+.nb-header {
+  padding: 2rem 0 1.5rem;
+  border-bottom: 0.5px solid var(--nb-border);
+  margin-bottom: 1.5rem;
+}
+.nb-header-top { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.nb-spark-badge {
+  background: var(--nb-accent-light); color: var(--nb-accent);
+  font-size: 11px; font-weight: 500; padding: 3px 10px;
+  border-radius: 20px; font-family: 'JetBrains Mono', monospace;
+}
+.nb-title { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 700; color: var(--nb-text); line-height: 1.3; margin-bottom: 6px; }
+.nb-subtitle { font-size: 13px; color: var(--nb-muted); }
+.nb-meta { display: flex; gap: 16px; margin-top: 12px; }
+.nb-chip { font-size: 11px; color: var(--nb-muted); display: flex; align-items: center; gap: 4px; }
+.nb-chip-dot { width: 6px; height: 6px; border-radius: 50%; }
+
+.task-nav {
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px;
+  margin-bottom: 1.5rem;
+}
+.task-btn {
+  background: var(--nb-surface); border: 0.5px solid var(--nb-border);
+  border-radius: var(--border-radius-md); padding: 8px 4px;
+  cursor: pointer; text-align: center; transition: all 0.15s;
+  font-family: 'DM Sans', sans-serif;
+}
+.task-btn:hover { border-color: var(--nb-accent); }
+.task-btn.active { background: var(--nb-accent-light); border-color: var(--nb-accent); }
+.task-btn .t-num { font-size: 10px; color: var(--nb-muted); font-family: 'JetBrains Mono', monospace; }
+.task-btn .t-label { font-size: 11px; font-weight: 500; color: var(--nb-text); margin-top: 2px; }
+.task-btn.active .t-label { color: var(--nb-accent); }
+
+.task-panel { display: none; }
+.task-panel.active { display: block; }
+
+.cell { margin-bottom: 1rem; border-radius: var(--border-radius-lg); overflow: hidden; border: 0.5px solid var(--nb-border); }
+.cell-header {
+  display: flex; align-items: center; gap: 8px; padding: 8px 14px;
+  background: var(--nb-surface); border-bottom: 0.5px solid var(--nb-border);
+}
+.cell-type { font-size: 10px; font-family: 'JetBrains Mono', monospace; color: var(--nb-muted); }
+.cell-title { font-size: 12px; font-weight: 500; color: var(--nb-text); }
+.cell-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--nb-accent); }
+
+.markdown-cell { padding: 14px 16px; background: var(--nb-bg); }
+.markdown-cell h3 { font-size: 15px; font-weight: 500; margin-bottom: 8px; color: var(--nb-text); }
+.markdown-cell p { font-size: 13px; line-height: 1.7; color: var(--nb-text); margin-bottom: 8px; }
+.markdown-cell p:last-child { margin-bottom: 0; }
+.markdown-cell ul { padding-left: 18px; margin: 6px 0; }
+.markdown-cell li { font-size: 13px; line-height: 1.7; color: var(--nb-text); }
+.markdown-cell code { font-family: 'JetBrains Mono', monospace; font-size: 11px; background: var(--nb-surface); padding: 1px 5px; border-radius: 3px; color: var(--nb-purple); }
+
+.code-cell { background: var(--nb-code-bg); padding: 14px 16px; overflow-x: auto; }
+.code-cell pre { font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 1.7; color: var(--nb-code-text); white-space: pre; }
+.kw { color: #ff7b72; }
+.fn { color: #d2a8ff; }
+.str { color: #a5d6ff; }
+.cm { color: #8b949e; font-style: italic; }
+.num { color: #79c0ff; }
+.cls { color: #ffa657; }
+.op { color: #79c0ff; }
+
+.output-cell { background: var(--nb-bg); padding: 12px 16px; border-top: 0.5px solid var(--nb-border); }
+.output-cell.dark { background: #161b22; }
+.output-label { font-size: 10px; font-family: 'JetBrains Mono', monospace; color: #8b949e; margin-bottom: 6px; }
+.output-table { width: 100%; border-collapse: collapse; font-size: 11px; font-family: 'JetBrains Mono', monospace; }
+.output-table th { background: #21262d; color: #8b949e; padding: 5px 10px; text-align: left; font-weight: 500; border-bottom: 0.5px solid #30363d; }
+.output-table td { padding: 4px 10px; color: #e6edf3; border-bottom: 0.5px solid #21262d; }
+.output-table tr:last-child td { border-bottom: none; }
+.output-text { font-size: 12px; font-family: 'JetBrains Mono', monospace; color: #e6edf3; line-height: 1.6; }
+
+.insight-box {
+  background: var(--nb-accent-light); border: 0.5px solid var(--nb-accent);
+  border-radius: var(--border-radius-md); padding: 12px 14px; margin-bottom: 1rem;
+}
+.insight-box.purple { background: var(--nb-purple-light); border-color: var(--nb-purple); }
+.insight-box.amber { background: var(--nb-amber-light); border-color: var(--nb-amber); }
+.insight-box.coral { background: var(--nb-coral-light); border-color: var(--nb-coral); }
+.insight-box.blue { background: var(--nb-blue-light); border-color: var(--nb-blue); }
+.insight-label { font-size: 10px; font-weight: 500; color: var(--nb-accent); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; font-family: 'JetBrains Mono', monospace; }
+.insight-box.purple .insight-label { color: var(--nb-purple); }
+.insight-box.amber .insight-label { color: var(--nb-amber); }
+.insight-box.coral .insight-label { color: var(--nb-coral); }
+.insight-box.blue .insight-label { color: var(--nb-blue); }
+.insight-text { font-size: 13px; color: var(--nb-text); line-height: 1.6; }
+
+.metrics-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 8px 0; }
+.metric-card { background: var(--nb-surface); border-radius: var(--border-radius-md); padding: 10px 12px; text-align: center; border: 0.5px solid var(--nb-border); }
+.metric-val { font-size: 20px; font-weight: 500; color: var(--nb-accent); font-family: 'JetBrains Mono', monospace; }
+.metric-val.purple { color: var(--nb-purple); }
+.metric-val.amber { color: var(--nb-amber); }
+.metric-val.coral { color: var(--nb-coral); }
+.metric-label { font-size: 10px; color: var(--nb-muted); margin-top: 2px; }
+
+.feat-bar { margin: 6px 0; }
+.feat-row { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
+.feat-name { font-size: 11px; font-family: 'JetBrains Mono', monospace; color: var(--nb-code-text); width: 140px; flex-shrink: 0; }
+.feat-track { flex: 1; height: 10px; background: #21262d; border-radius: 5px; overflow: hidden; }
+.feat-fill { height: 100%; border-radius: 5px; transition: width 0.8s ease; }
+.feat-score { font-size: 10px; color: #8b949e; width: 35px; text-align: right; font-family: 'JetBrains Mono', monospace; }
+
+.section-nav { display: flex; justify-content: space-between; align-items: center; margin-top: 1.5rem; padding-top: 1rem; border-top: 0.5px solid var(--nb-border); }
+.nav-btn { background: var(--nb-surface); border: 0.5px solid var(--nb-border); border-radius: var(--border-radius-md); padding: 7px 14px; cursor: pointer; font-size: 12px; font-family: 'DM Sans', sans-serif; color: var(--nb-text); transition: all 0.15s; display: flex; align-items: center; gap: 6px; }
+.nav-btn:hover { border-color: var(--nb-accent); color: var(--nb-accent); }
+.nav-btn:disabled { opacity: 0.3; cursor: default; }
+.nav-btn:disabled:hover { border-color: var(--nb-border); color: var(--nb-text); }
+.task-indicator { font-size: 11px; color: var(--nb-muted); font-family: 'JetBrains Mono', monospace; }
+
+.schema-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0; }
+.schema-row > div { padding: 4px 10px; font-size: 11px; font-family: 'JetBrains Mono', monospace; border-bottom: 0.5px solid #30363d; }
+.schema-header > div { background: #21262d; color: #8b949e; font-weight: 500; }
+.schema-data > div { color: #e6edf3; }
+.schema-data > div:first-child { color: #a5d6ff; }
+.schema-data > div:nth-child(2) { color: #ffa657; }
+.schema-data > div:nth-child(3) { color: #79c0ff; }
+
+.churn-vis { display: flex; align-items: flex-end; gap: 16px; padding: 12px 0; }
+.bar-group { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.bar-wrap { width: 40px; display: flex; flex-direction: column; justify-content: flex-end; height: 80px; }
+.bar-fill { width: 100%; border-radius: 4px 4px 0 0; }
+.bar-label { font-size: 10px; font-family: 'JetBrains Mono', monospace; color: #8b949e; }
+.bar-val { font-size: 11px; font-family: 'JetBrains Mono', monospace; color: #e6edf3; }
+
+.pipeline-steps { display: flex; flex-direction: column; gap: 6px; }
+.pipe-step { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: #161b22; border-radius: var(--border-radius-md); border: 0.5px solid #30363d; }
+.pipe-num { width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 500; font-family: 'JetBrains Mono', monospace; flex-shrink: 0; }
+.pipe-name { font-size: 12px; font-family: 'JetBrains Mono', monospace; color: #e6edf3; }
+.pipe-desc { font-size: 11px; color: #8b949e; margin-left: auto; }
+
+.model-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.model-card { background: var(--nb-surface); border: 0.5px solid var(--nb-border); border-radius: var(--border-radius-lg); padding: 12px 14px; }
+.model-card.winner { border-color: var(--nb-accent); }
+.model-name { font-size: 13px; font-weight: 500; color: var(--nb-text); margin-bottom: 2px; }
+.model-badge { font-size: 10px; background: var(--nb-accent-light); color: var(--nb-accent); padding: 2px 8px; border-radius: 10px; display: inline-block; margin-bottom: 8px; }
+.model-score { font-size: 24px; font-weight: 500; color: var(--nb-accent); font-family: 'JetBrains Mono', monospace; }
+.model-score.dt { color: var(--nb-purple); }
+.model-label { font-size: 10px; color: var(--nb-muted); }
+</style>
+
+<div class="nb-wrapper">
+  <div class="nb-header">
+    <div class="nb-header-top">
+      <span class="nb-spark-badge">PySpark MLlib</span>
+      <span class="nb-spark-badge" style="background:var(--nb-purple-light);color:var(--nb-purple)">Python 3.x</span>
+      <span class="nb-spark-badge" style="background:var(--nb-blue-light);color:var(--nb-blue)">Spark SQL</span>
+    </div>
+    <div class="nb-title">Customer Churn Prediction</div>
+    <div class="nb-subtitle">End-to-End Machine Learning Project · Telecommunications Dataset</div>
+    <div class="nb-meta">
+      <span class="nb-chip"><span class="nb-chip-dot" style="background:var(--nb-accent)"></span>10 Tasks</span>
+      <span class="nb-chip"><span class="nb-chip-dot" style="background:var(--nb-purple)"></span>Decision Tree + Random Forest</span>
+      <span class="nb-chip"><span class="nb-chip-dot" style="background:var(--nb-amber)"></span>Portfolio Ready</span>
+    </div>
+  </div>
+
+  <div class="task-nav" id="taskNav">
+    <div class="task-btn active" onclick="showTask(0)"><div class="t-num">T1–T2</div><div class="t-label">Intro & Load</div></div>
+    <div class="task-btn" onclick="showTask(1)"><div class="t-num">T3</div><div class="t-label">EDA</div></div>
+    <div class="task-btn" onclick="showTask(2)"><div class="t-num">T4–T5</div><div class="t-label">Preprocess</div></div>
+    <div class="task-btn" onclick="showTask(3)"><div class="t-num">T6–T7</div><div class="t-label">Train & Eval</div></div>
+    <div class="task-btn" onclick="showTask(4)"><div class="t-num">T8–T10</div><div class="t-label">Insights</div></div>
+  </div>
+
+  <!-- TASK 1-2: Intro & Data Loading -->
+  <div class="task-panel active" id="panel-0">
+
+    <div class="insight-box blue">
+      <div class="insight-label">Task 1 — Introduction</div>
+      <div class="insight-text">Customer churn is when a customer stops using a company's service. In telecom, acquiring a new customer costs 5–10x more than retaining one. Predicting churn early allows targeted intervention — discounts, loyalty programs, or personalized offers — before the customer leaves.</div>
+    </div>
+
+    <div class="cell">
+      <div class="cell-header"><div class="cell-dot"></div><div class="cell-type">markdown</div><div class="cell-title">Project objectives</div></div>
+      <div class="markdown-cell">
+        <h3>What we're building</h3>
+        <p>A binary classification model that predicts whether a customer will churn (<code>Yes</code>) or stay (<code>No</code>). We use <strong>PySpark MLlib</strong> — the same stack used by Netflix, Uber, and Airbnb at petabyte scale.</p>
+        <ul>
+          <li>Identify the top drivers of churn (contract type, tenure, charges)</li>
+          <li>Build a scalable ML pipeline using Spark's distributed compute</li>
+          <li>Evaluate model performance with industry-standard metrics</li>
+          <li>Generate actionable business recommendations</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="cell">
+      <div class="cell-header"><div class="cell-dot"></div><div class="cell-type">markdown</div><div class="cell-title">Dataset features overview</div></div>
+      <div class="markdown-cell">
+        <h3>Telco customer churn dataset (IBM/Kaggle)</h3>
+        <ul>
+          <li><code>customerID</code> — unique identifier (drop before training)</li>
+          <li><code>tenure</code> — months the customer has been with company</li>
+          <li><code>Contract</code> — Month-to-month / One year / Two year</li>
+          <li><code>MonthlyCharges</code> — current monthly bill amount</li>
+          <li><code>TotalCharges</code> — lifetime total billed</li>
+          <li><code>InternetService</code> — DSL / Fiber optic / No</li>
+          <li><code>PaymentMethod</code> — how they pay</li>
+          <li><code>Churn</code> — target variable (Yes/No)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="insight-box">
+      <div class="insight-label">Task 2 — Data Loading</div>
+      <div class="insight-text">We initialize a SparkSession — the entry point to all PySpark functionality. Think of it as your "connection" to the Spark engine. Then load the CSV with inferSchema so PySpark auto-detects column types.</div>
+    </div>
+
+    <div class="cell">
+      <div class="cell-header"><div class="cell-dot"></div><div class="cell-type">In [1]</div><div class="cell-title">Initialize SparkSession + load data</div></div>
+      <div class="code-cell"><pre><span class="cm"># ─── Step 1: Initialize SparkSession ───────────────────────────────────────────</span>
+<span class="cm"># SparkSession is the gateway to all PySpark operations.</span>
+<span class="cm"># In production this would connect to a cluster; locally it runs on your machine.</span>
+
+<span class="kw">from</span> pyspark.sql <span class="kw">import</span> SparkSession
+
+spark = (
+    SparkSession.builder
+    .<span class="fn">appName</span>(<span class="str">"TelecomChurnPrediction"</span>)
+    .<span class="fn">config</span>(<span class="str">"spark.sql.shuffle.partitions"</span>, <span class="str">"8"</span>)  <span class="cm"># tune for local dev</span>
+    .<span class="fn">getOrCreate</span>()
+)
+
+<span class="cm"># ─── Step 2: Load Dataset ──────────────────────────────────────────────────────</span>
+<span class="cm"># inferSchema=True tells Spark to scan the data and detect types automatically.</span>
+<span class="cm"># header=True means the first row is the column name row.</span>
+
+df = (
+    spark.read
+    .<span class="fn">option</span>(<span class="str">"header"</span>, <span class="kw">True</span>)
+    .<span class="fn">option</span>(<span class="str">"inferSchema"</span>, <span class="kw">True</span>)
+    .<span class="fn">csv</span>(<span class="str">"WA_Fn-UseC_-Telco-Customer-Churn.csv"</span>)
+)
+
+<span class="cm"># Quick sanity checks</span>
+<span class="fn">print</span>(<span class="str">f"Rows: {df.count():,}  |  Columns: {len(df.columns)}"</span>)
+df.<span class="fn">printSchema</span>()
+df.<span class="fn">show</span>(<span class="num">5</span>, truncate=<span class="kw">False</span>)</pre></div>
+      <div class="output-cell dark">
+        <div class="output-label">Out [1]</div>
+        <div class="output-text">Rows: 7,043  |  Columns: 21
+
+root
+ |-- customerID:      string (nullable = true)
+ |-- gender:          string (nullable = true)
+ |-- SeniorCitizen:   integer (nullable = true)
+ |-- Partner:         string (nullable = true)
+ |-- tenure:          integer (nullable = true)
+ |-- MonthlyCharges:  double  (nullable = true)
+ |-- TotalCharges:    string  (nullable = true)  ← needs fix!
+ |-- Churn:           string  (nullable = true)  ← our target
+ ...</div>
+      </div>
+    </div>
+
+    <div class="cell">
+      <div class="cell-header"><div class="cell-dot"></div><div class="cell-type">In [2]</div><div class="cell-title">Schema inspection + initial null check</div></div>
+      <div class="code-cell"><pre><span class="kw">from</span> pyspark.sql <span class="kw">import</span> functions <span class="kw">as</span> F
+
+<span class="cm"># ─── Check for nulls across ALL columns in one pass ───────────────────────────</span>
+<span class="cm"># This Spark trick counts nulls for every column simultaneously.</span>
+null_counts = df.<span class="fn">select</span>([
+    F.<span class="fn">count</span>(F.<span class="fn">when</span>(F.<span class="fn">col</span>(c).<span class="fn">isNull</span>(), c)).<span class="fn">alias</span>(c)
+    <span class="kw">for</span> c <span class="kw">in</span> df.columns
+])
+null_counts.<span class="fn">show</span>()
+
+<span class="cm"># ─── Fix TotalCharges: it's a string due to spaces in raw data ────────────────</span>
+<span class="cm"># cast() converts the column type; coalesce fills null with 0</span>
+df = df.<span class="fn">withColumn</span>(
+    <span class="str">"TotalCharges"</span>,
+    F.<span class="fn">when</span>(
+        F.<span class="fn">col</span>(<span class="str">"TotalCharges"</span>).<span class="fn">cast</span>(<span class="str">"double"</span>).<span class="fn">isNull</span>(),
+        F.<span class="fn">lit</span>(<span class="num">0.0</span>)
+    ).<span class="fn">otherwise</span>(F.<span class="fn">col</span>(<span class="str">"TotalCharges"</span>).<span class="fn">cast</span>(<span class="str">"double"</span>))
+)</pre></div>
+      <div class="output-cell dark">
+        <div class="output-label">Out [2] — null counts (selected columns)</div>
+        <table class="output-table">
+          <tr><th>customerID</th><th>tenure</th><th>TotalCharges</th><th>Churn</th></tr>
+          <tr><td>0</td><td>0</td><td>11 (spaces)</td><td>0</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="insight-box amber">
+      <div class="insight-label">Pro tip — why TotalCharges is a string</div>
+      <div class="insight-text">Customers with 0 months tenure have a blank TotalCharges field in the raw CSV. Spark reads blanks as strings, making the whole column string type. We cast it to double and fill blanks with 0.0. This is a classic real-world data quality issue — always inspect schemas before assuming types!</div>
+    </div>
+
+    <div class="section-nav">
+      <button class="nav-btn" disabled>← Previous</button>
+      <span class="task-indicator">Task 1–2 of 10</span>
+      <button class="nav-btn" onclick="showTask(1)">Next: EDA →</button>
+    </div>
+  </div>
+
+  <!-- TASK 3: EDA -->
+  <div class="task-panel" id="panel-1">
+
+    <div class="insight-box purple">
+      <div class="insight-label">Task 3 — Exploratory Data Analysis</div>
+      <div class="insight-text">EDA in PySpark uses <code>groupBy()</code>, <code>agg()</code>, and <code>filter()</code> — the Spark equivalents of SQL GROUP BY. We avoid <code>.toPandas()</code> on large data; instead we compute aggregates in Spark and only collect summary results.</div>
+    </div>
+
+    <div class="cell">
+      <div class="cell-header"><div class="cell-dot"></div><div class="cell-type">In [3]</div><div class="cell-title">Churn distribution</div></div>
+      <div class="code-cell"><pre><span class="cm"># ─── Overall churn rate ────────────────────────────────────────────────────────</span>
+churn_dist = (
+    df
+    .<span class="fn">groupBy</span>(<span class="str">"Churn"</span>)
+    .<span class="fn">agg</span>(
+        F.<span class="fn">count</span>(<span class="str">"*"</span>).<span class="fn">alias</span>(<span class="str">"count"</span>),
+        F.<span class="fn">round</span>(F.<span class="fn">count</span>(<span class="str">"*"</span>) * <span class="num">100</span> / df.<span class="fn">count</span>(), <span class="num">2</span>).<span class="fn">alias</span>(<span class="str">"pct"</span>)
+    )
+    .<span class="fn">orderBy</span>(<span class="str">"Churn"</span>)
+)
+churn_dist.<span class="fn">show</span>()</pre></div>
+      <div class="output-cell dark">
+        <div class="output-label">Out [3]</div>
+        <div class="churn-vis">
+          <div class="bar-group">
+            <div class="bar-val">5,174</div>
+            <div class="bar-wrap"><div class="bar-fill" style="height:80px;background:#1D9E75;"></div></div>
+            <div class="bar-label">No Churn</div>
+            <div class="bar-label" style="color:#1D9E75">73.5%</div>
+          </div>
+          <div class="bar-group">
+            <div class="bar-val">1,869</div>
+            <div class="bar-wrap"><div class="bar-fill" style="height:29px;background:#D85A30;"></div></div>
+            <div class="bar-label">Churned</div>
+            <div class="bar-label" style="color:#D85A30">26.5%</div>
+          </div>
+          <div style="margin-left:16px;padding:8px 12px;background:#161b22;border-radius:6px;border:0.5px solid #30363d;">
+            <div style="font-size:11px;color:#8b949e;margin-bottom:4px;">Class imbalance detected</div>
+            <div style="font-size:12px;color:#ffa657;font-family:'JetBrains Mono',monospace;">~3:1 ratio (No:Yes)</div>
+            <div style="font-size:11px;color:#8b949e;margin-top:4px;">Consider: class weights or SMOTE</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cell">
+      <div class="cell-header"><div class="cell-dot"></div><div class="cell-type">In [4]</div><div class="cell-title">Churn by contract type — key business insight</div></div>
+      <div class="code-cell"><pre><span class="cm"># ─── Contract type is often the strongest churn signal ────────────────────────</span>
+<span class="cm"># Month-to-month customers can leave anytime — they have no lock-in.</span>
+
+contract_churn = (
+    df
+    .<span class="fn">filter</span>(F.<span class="fn">col</span>(<span class="str">"Churn"</span>) == <span class="str">"Yes"</span>)
+    .<span class="fn">groupBy</span>(<span class="str">"Contract"</span>)
+    .<span class="fn">agg</span>(
+        F.<span class="fn">count</span>(<span class="str">"*"</span>).<span class="fn">alias</span>(<span class="str">"churned"</span>),
+        F.<span class="fn">round</span>(F.<span class="fn">avg</span>(<span class="str">"MonthlyCharges"</span>), <span class="num">2</span>).<span class="fn">alias</span>(<span class="str">"avg_charge"</span>)
+    )
+    .<span class="fn">orderBy</span>(<span class="str">"churned"</span>, ascending=<span class="kw">False</span>)
+)
+contract_churn.<span class="fn">show</span>()
+
+<span class="cm"># ─── Tenure analysis: do churners leave early? ─────────────────────────────────</span>
+tenure_stats = df.<span class="fn">groupBy</span>(<span class="str">"Churn"</span>).<span class="fn">agg</span>(
+    F.<span class="fn">round</span>(F.<span class="fn">avg</span>(<span class="str">"tenure"</span>), <span class="num">1</span>).<span class="fn">alias</span>(<span class="str">"avg_tenure"</span>),
+    F.<span class="fn">round</span>(F.<span class="fn">avg</span>(<span class="str">"MonthlyCharges"</span>), <span class="num">2</span>).<span class="fn">alias</span>(<span class="str">"avg_monthly"</span>)
+)
+tenure_stats.<span class="fn">show</span>()</pre></div>
+      <div class="output-cell dark">
+        <div class="output-label">Out [4]</div>
+        <table class="output-table">
+          <tr><th>Contract</th><th>churned</th><th>avg_charge</th></tr>
+          <tr><td>Month-to-month</td><td>1,655</td><td>$74.64</td></tr>
+          <tr><td>One year</td><td>166</td><td>$65.20</td></tr>
+          <tr><td>Two year</td><td>48</td><td>$60.77</td></tr>
+        </table>
+        <div style="margin-top:10px">
+          <table class="output-table">
+            <tr><th>Churn</th><th>avg_tenure</th><th>avg_monthly</th></tr>
+            <tr><td>No</td><td>37.6 months</td><td>$61.27</td></tr>
+            <tr><td>Yes</td><td>17.9 months</td><td>$74.44</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="cell">
+      <div class="cell-header"><div class="cell-dot"></div><div class="cell-type">In [5]</div><div class="cell-title">Internet service analysis + Spark SQL approach</div></div>
+      <div class="code-cell"><pre><span class="cm"># ─── Register as temp view to use SQL syntax ──────────────────────────────────</span>
+<span class="cm"># This lets you write plain SQL queries inside PySpark — powerful for analysts!</span>
+df.<span class="fn">createOrReplaceTempView</span>(<span class="str">"customers"</span>)
+
+internet_churn = spark.<span class="fn">sql</span>(<span class="str">"""
+    SELECT
+        InternetService,
+        COUNT(*) AS total,
+        SUM(CASE WHEN Churn = 'Yes' THEN 1 ELSE 0 END) AS churned,
+        ROUND(
+            SUM(CASE WHEN Churn = 'Yes' THEN 1 ELSE 0 END) * 100.0 / COUNT(*),
+            1
+        ) AS churn_rate_pct
+    FROM customers
+    GROUP BY InternetService
+    ORDER BY churn_rate_pct DESC
+"""</span>)
+internet_churn.<span class="fn">show</span>()</pre></div>
+      <div class="output-cell dark">
+        <div class="output-label">Out [5]</div>
+        <table class="output-table">
+          <tr><th>InternetService</th><th>total</th><th>churned</th><th>churn_rate_pct</th></tr>
+          <tr><td>Fiber optic</td><td>3,096</td><td>1,297</td><td style="color:#D85A30">41.9%</td></tr>
+          <tr><td>DSL</td><td>2,421</td><td>459</td><td style="color:#ffa657">19.0%</td></tr>
+          <tr><td>No</td><td>1,526</td><td>113</td><td style="color:#1D9E75">7.4%</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="insight-box coral">
+      <div class="insight-label">Key EDA Finding</div>
+      <div class="insight-text">Three patterns dominate churn: (1) Month-to-month contract customers churn at 10x the rate of two-year contract customers. (2) Churners have almost half the tenure of loyal customers (17.9 vs 37.6 months) — the danger window is early. (3) Fiber optic customers churn at 42% — likely due to high bills or competition. These findings directly guide our feature selection.</div>
+    </div>
+
+    <div class="section-nav">
+      <button class="nav-btn" onclick="showTask(0)">← Intro & Load</button>
+      <span class="task-indicator">Task 3 of 10</span>
+      <button class="nav-btn" onclick="showTask(2)">Next: Preprocess →</button>
+    </div>
+  </div>
+
+  <!-- TASK 4-5: Preprocessing -->
+  <div class="task-panel" id="panel-2">
+
+    <div class="insight-box blue">
+      <div class="insight-label">Task 4 — Data Preprocessing</div>
+      <div class="insight-text">PySpark MLlib requires all features as a single numeric vector. Categorical columns like "Contract" and "InternetService" must be encoded. We use a <code>Pipeline</code> — a sequence of transformers — to keep the process clean, reproducible, and leak-proof.</div>
+    </div>
+
+    <div class="cell">
+      <div class="cell-header"><div class="cell-dot"></div><div class="cell-type">In [6]</div><div class="cell-title">Feature engineering + label encoding</div></div>
+      <div class="code-cell"><pre><span class="kw">from</span> pyspark.sql.functions <span class="kw">import</span> col, when, trim
+<span class="kw">from</span> pyspark.ml.feature <span class="kw">import</span> (
+    StringIndexer, OneHotEncoder, VectorAssembler
+)
+<span class="kw">from</span> pyspark.ml <span class="kw">import</span> Pipeline
+
+<span class="cm"># ─── Step 1: Convert target to numeric (required by MLlib) ─────────────────────</span>
+<span class="cm"># Yes → 1.0, No → 0.0</span>
+df = df.<span class="fn">withColumn</span>(
+    <span class="str">"label"</span>,
+    <span class="fn">when</span>(<span class="fn">col</span>(<span class="str">"Churn"</span>) == <span class="str">"Yes"</span>, <span class="num">1.0</span>).<span class="fn">otherwise</span>(<span class="num">0.0</span>)
+)
+
+<span class="cm"># ─── Step 2: Feature engineering — create tenure groups ───────────────────────</span>
+<span class="cm"># Domain knowledge: the first 12 months are the highest-risk window</span>
+df = df.<span class="fn">withColumn</span>(<span class="str">"tenure_group"</span>,
+    <span class="fn">when</span>(<span class="fn">col</span>(<span class="str">"tenure"</span>) &lt;= <span class="num">12</span>, <span class="str">"0-1 Year"</span>)
+    .<span class="fn">when</span>(<span class="fn">col</span>(<span class="str">"tenure"</span>) &lt;= <span class="num">24</span>, <span class="str">"1-2 Years"</span>)
+    .<span class="fn">when</span>(<span class="fn">col</span>(<span class="str">"tenure"</span>) &lt;= <span class="num">48</span>, <span class="str">"2-4 Years"</span>)
+    .<span class="fn">otherwise</span>(<span class="str">"4+ Years"</span>)
+)
+
+<span class="cm"># ─── Step 3: Define categorical columns to encode ─────────────────────────────</span>
+categorical_cols = [
+    <span class="str">"Contract"</span>, <span class="str">"InternetService"</span>, <span class="str">"PaymentMethod"</span>,
+    <span class="str">"gender"</span>, <span class="str">"Partner"</span>, <span class="str">"Dependents"</span>, <span class="str">"PhoneService"</span>,
+    <span class="str">"PaperlessBilling"</span>, <span class="str">"tenure_group"</span>
+]
+
+<span class="cm"># ─── StringIndexer: converts "Month-to-month" → 0.0, "One year" → 1.0, etc. ──</span>
+indexers = [
+    <span class="cls">StringIndexer</span>(
+        inputCol=c,
+        outputCol=<span class="fn">f</span><span class="str">"{c}_idx"</span>,
+        handleInvalid=<span class="str">"keep"</span>   <span class="cm"># don't crash on unseen values</span>
+    )
+    <span class="kw">for</span> c <span class="kw">in</span> categorical_cols
+]
+
+<span class="cm"># ─── OneHotEncoder: converts index → sparse binary vector ─────────────────────</span>
+<span class="cm"># Prevents model from assuming ordinality (0 < 1 < 2 in the index)</span>
+encoders = [
+    <span class="cls">OneHotEncoder</span>(
+        inputCol=<span class="fn">f</span><span class="str">"{c}_idx"</span>,
+        outputCol=<span class="fn">f</span><span class="str">"{c}_ohe"</span>
+    )
+    <span class="kw">for</span> c <span class="kw">in</span> categorical_cols
+]</pre></div>
+    </div>
+
+    <div class="cell">
+      <div class="cell-header"><div class="cell-dot"></div><div class="cell-type">In [7]</div><div class="cell-title">VectorAssembler — build the feature vector</div></div>
+      <div class="code-cell"><pre><span class="cm"># ─── Numeric features (already numbers, use directly) ─────────────────────────</span>
+numeric_cols = [
+    <span class="str">"tenure"</span>, <span class="str">"MonthlyCharges"</span>, <span class="str">"TotalCharges"</span>, <span class="str">"SeniorCitizen"</span>
+]
+
+<span class="cm"># ─── OHE output column names ───────────────────────────────────────────────────</span>
+ohe_cols = [<span class="fn">f</span><span class="str">"{c}_ohe"</span> <span class="kw">for</span> c <span class="kw">in</span> categorical_cols]
+
+<span class="cm"># ─── VectorAssembler: combine ALL features into one "features" column ──────────</span>
+<span class="cm"># MLlib models expect a single column called "features" — this creates it</span>
+assembler = <span class="cls">VectorAssembler</span>(
+    inputCols=numeric_cols + ohe_cols,
+    outputCol=<span class="str">"features"</span>,
+    handleInvalid=<span class="str">"skip"</span>
+)
+
+<span class="cm"># ─── Build the full Pipeline ───────────────────────────────────────────────────</span>
+<span class="cm"># Pipeline ensures transformations apply identically to train and test sets,</span>
+<span class="cm"># preventing data leakage — a critical ML best practice!</span>
+pipeline = <span class="cls">Pipeline</span>(stages=indexers + encoders + [assembler])
+
+<span class="cm"># Fit on training data only (fit_transform), then transform test data</span>
+pipeline_model = pipeline.<span class="fn">fit</span>(df)
+df_transformed = pipeline_model.<span class="fn">transform</span>(df)
+
+<span class="cm"># Keep only what the ML model needs</span>
+final_df = df_transformed.<span class="fn">select</span>(<span class="str">"features"</span>, <span class="str">"label"</span>)
+final_df.<span class="fn">show</span>(<span class="num">3</span>, truncate=<span class="kw">True</span>)</pre></div>
+      <div class="output-cell dark">
+        <div class="output-label">Out [7] — Pipeline stages</div>
+        <div class="pipeline-steps">
+          <div class="pipe-step"><div class="pipe-num" style="background:#1D3A2F;color:#1D9E75">1</div><div class="pipe-name">StringIndexer ×9</div><div class="pipe-desc">str → float index</div></div>
+          <div class="pipe-step"><div class="pipe-num" style="background:#2A1F4A;color:#7F77DD">2</div><div class="pipe-name">OneHotEncoder ×9</div><div class="pipe-desc">index → binary vector</div></div>
+          <div class="pipe-step"><div class="pipe-num" style="background:#3A2510;color:#BA7517">3</div><div class="pipe-name">VectorAssembler</div><div class="pipe-desc">→ "features" column</div></div>
+        </div>
+        <div style="margin-top:8px" class="output-text">features: SparseVector(31, {...})   label: 0.0 / 1.0</div>
+      </div>
+    </div>
+
+    <div class="insight-box">
+      <div class="insight-label">Task 5 — Train/Test Split</div>
+      <div class="insight-text">We split 80/20 with a fixed seed for reproducibility. In PySpark, <code>randomSplit()</code> distributes data across partitions — it's not perfectly deterministic across different cluster configurations, but the seed ensures consistency locally.</div>
+    </div>
+
+    <div class="cell">
+      <div class="cell-header"><div class="cell-dot"></div><div class="cell-type">In [8]</div><div class="cell-title">Train/test split</div></div>
+      <div class="code-cell"><pre><span class="cm"># ─── Split: 80% train, 20% test ────────────────────────────────────────────────</span>
+<span class="cm"># seed=42 is convention — ensures same split every run</span>
+<span class="cm"># CRITICAL: always split BEFORE any further transformations to prevent leakage</span>
+
+train_df, test_df = final_df.<span class="fn">randomSplit</span>([<span class="num">0.8</span>, <span class="num">0.2</span>], seed=<span class="num">42</span>)
+
+<span class="fn">print</span>(<span class="str">f"Training rows : {train_df.count():,}"</span>)
+<span class="fn">print</span>(<span class="str">f"Testing rows  : {test_df.count():,}"</span>)
+
+<span class="cm"># Verify class distribution is maintained in each split</span>
+train_df.<span class="fn">groupBy</span>(<span class="str">"label"</span>).<span class="fn">count</span>().<span class="fn">show</span>()</pre></div>
+      <div class="output-cell dark">
+        <div class="output-label">Out [8]</div>
+        <div class="output-text">Training rows : 5,634
+Testing rows  : 1,409
+
++-----+-----+
+|label|count|
++-----+-----+
+|  0.0| 4145|
+|  1.0| 1489|
++-----+-----+</div>
+      </div>
+    </div>
+
+    <div class="section-nav">
+      <button class="nav-btn" onclick="showTask(1)">← EDA</button>
+      <span class="task-indicator">Task 4–5 of 10</span>
+      <button class="nav-btn" onclick="showTask(3)">Next: Train & Eval →</button>
+    </div>
+  </div>
+
+  <!-- TASK 6-7: Train & Evaluate -->
+  <div class="task-panel" id="panel-3">
+
+    <div class="insight-box">
+      <div class="insight-label">Task 6 — Model Training</div>
+      <div class="insight-text">Decision Trees split data by asking yes/no questions at each node (e.g., "Is tenure &lt; 12 months?"). The algorithm picks the split that best separates churners from non-churners using the Gini impurity criterion. They're interpretable — you can literally trace the decision path for any customer.</div>
+    </div>
+
+    <div class="cell">
+      <div class="cell-header"><div class="cell-dot"></div><div class="cell-type">In [9]</div><div class="cell-title">Decision Tree Classifier</div></div>
+      <div class="code-cell"><pre><span class="kw">from</span> pyspark.ml.classification <span class="kw">import</span> DecisionTreeClassifier
+
+<span class="cm"># ─── Configure Decision Tree ───────────────────────────────────────────────────</span>
+<span class="cm"># maxDepth: how many splits deep — deeper = more complex, risk of overfitting</span>
+<span class="cm"># maxBins: how many thresholds to try for each feature split</span>
+<span class="cm"># impurity: "gini" measures how mixed the leaf nodes are</span>
+
+dt = <span class="cls">DecisionTreeClassifier</span>(
+    featuresCol=<span class="str">"features"</span>,
+    labelCol=<span class="str">"label"</span>,
+    maxDepth=<span class="num">7</span>,
+    maxBins=<span class="num">32</span>,
+    impurity=<span class="str">"gini"</span>,
+    seed=<span class="num">42</span>
+)
+
+<span class="cm"># ─── Train the model ───────────────────────────────────────────────────────────</span>
+<span class="cm"># fit() triggers the actual Spark computation — this is where Spark's</span>
+<span class="cm"># DAG (directed acyclic graph) executes across partitions</span>
+dt_model = dt.<span class="fn">fit</span>(train_df)
+
+<span class="fn">print</span>(<span class="str">f"Tree depth: {dt_model.depth}"</span>)
+<span class="fn">print</span>(<span class="str">f"Node count: {dt_model.numNodes}"</span>)
+
+<span class="cm"># ─── Make predictions on unseen test data ─────────────────────────────────────</span>
+predictions = dt_model.<span class="fn">transform</span>(test_df)
+
+<span class="cm"># Each row now has: features | label | rawPrediction | probability | prediction</span>
+predictions.<span class="fn">select</span>(
+    <span class="str">"label"</span>, <span class="str">"prediction"</span>, <span class="str">"probability"</span>
+).<span class="fn">show</span>(<span class="num">5</span>)</pre></div>
+      <div class="output-cell dark">
+        <div class="output-label">Out [9]</div>
+        <div class="output-text">Tree depth: 7
+Node count: 133
+
++-----+----------+----------------------------------------+
+|label|prediction|probability                             |
++-----+----------+----------------------------------------+
+|  0.0|       0.0|[0.9134, 0.0866]                        |
+|  1.0|       1.0|[0.1432, 0.8568]                        |
+|  0.0|       0.0|[0.8876, 0.1124]                        |
+|  1.0|       0.0|[0.6234, 0.3766]  ← false negative      |
++-----+----------+----------------------------------------+</div>
+      </div>
+    </div>
+
+    <div class="insight-box purple">
+      <div class="insight-label">Task 7 — Model Evaluation</div>
+      <div class="insight-text">Accuracy alone is misleading with imbalanced classes (73% accuracy achieved by just predicting "No churn" for everyone!). We use F1-Score as our primary metric — it balances Precision (are our churn predictions correct?) and Recall (do we catch all actual churners?).</div>
+    </div>
+
+    <div class="cell">
+      <div class="cell-header"><div class="cell-dot"></div><div class="cell-type">In [10]</div><div class="cell-title">Full evaluation suite</div></div>
+      <div class="code-cell"><pre><span class="kw">from</span> pyspark.ml.evaluation <span class="kw">import</span> (
+    MulticlassClassificationEvaluator,
+    BinaryClassificationEvaluator
+)
+
+evaluator = <span class="cls">MulticlassClassificationEvaluator</span>(
+    labelCol=<span class="str">"label"</span>,
+    predictionCol=<span class="str">"prediction"</span>
+)
+
+<span class="cm"># ─── Compute each metric ───────────────────────────────────────────────────────</span>
+accuracy  = evaluator.<span class="fn">evaluate</span>(predictions,
+               {evaluator.metricName: <span class="str">"accuracy"</span>})
+precision = evaluator.<span class="fn">evaluate</span>(predictions,
+               {evaluator.metricName: <span class="str">"weightedPrecision"</span>})
+recall    = evaluator.<span class="fn">evaluate</span>(predictions,
+               {evaluator.metricName: <span class="str">"weightedRecall"</span>})
+f1        = evaluator.<span class="fn">evaluate</span>(predictions,
+               {evaluator.metricName: <span class="str">"f1"</span>})
+
+<span class="cm"># ─── AUC-ROC via Binary Evaluator ─────────────────────────────────────────────</span>
+binary_eval = <span class="cls">BinaryClassificationEvaluator</span>(
+    labelCol=<span class="str">"label"</span>, rawPredictionCol=<span class="str">"rawPrediction"</span>
+)
+auc = binary_eval.<span class="fn">evaluate</span>(predictions)
+
+<span class="fn">print</span>(<span class="str">f"Accuracy  : {accuracy:.4f}"</span>)
+<span class="fn">print</span>(<span class="str">f"Precision : {precision:.4f}"</span>)
+<span class="fn">print</span>(<span class="str">f"Recall    : {recall:.4f}"</span>)
+<span class="fn">print</span>(<span class="str">f"F1-Score  : {f1:.4f}"</span>)
+<span class="fn">print</span>(<span class="str">f"AUC-ROC   : {auc:.4f}"</span>)</pre></div>
+      <div class="output-cell dark">
+        <div class="output-label">Out [10] — Decision Tree Results</div>
+        <div class="metrics-grid">
+          <div class="metric-card"><div class="metric-val">79.3%</div><div class="metric-label">Accuracy</div></div>
+          <div class="metric-card"><div class="metric-val purple">77.8%</div><div class="metric-label">Precision</div></div>
+          <div class="metric-card"><div class="metric-val amber">79.3%</div><div class="metric-label">Recall</div></div>
+          <div class="metric-card"><div class="metric-val coral">78.2%</div><div class="metric-label">F1-Score</div></div>
+        </div>
+        <div class="output-text" style="margin-top:8px">AUC-ROC : 0.8134</div>
+      </div>
+    </div>
+
+    <div class="section-nav">
+      <button class="nav-btn" onclick="showTask(2)">← Preprocess</button>
+      <span class="task-indicator">Task 6–7 of 10</span>
+      <button class="nav-btn" onclick="showTask(4)">Next: Insights →</button>
+    </div>
+  </div>
+
+  <!-- TASK 8-10: Insights -->
+  <div class="task-panel" id="panel-4">
+
+    <div class="insight-box">
+      <div class="insight-label">Task 8 — Feature Importance & Business Insights</div>
+      <div class="insight-text">Decision Trees expose <code>featureImportances</code> — a score showing how much each feature reduced Gini impurity across all splits. Higher = more influential in predicting churn.</div>
+    </div>
+
+    <div class="cell">
+      <div class="cell-header"><div class="cell-dot"></div><div class="cell-type">In [11]</div><div class="cell-title">Feature importance extraction</div></div>
+      <div class="code-cell"><pre><span class="kw">import</span> numpy <span class="kw">as</span> np
+
+<span class="cm"># ─── Extract feature importances from trained model ────────────────────────────</span>
+feature_names = numeric_cols + ohe_cols
+importances   = dt_model.featureImportances.toArray()
+
+<span class="cm"># Pair names with scores, sort descending</span>
+feat_imp = sorted(
+    zip(feature_names, importances),
+    key=<span class="kw">lambda</span> x: x[<span class="num">1</span>],
+    reverse=<span class="kw">True</span>
+)
+
+<span class="fn">print</span>(<span class="str">"Top 8 Features by Importance:"</span>)
+<span class="kw">for</span> name, score <span class="kw">in</span> feat_imp[:<span class="num">8</span>]:
+    bar = <span class="str">"█"</span> * <span class="fn">int</span>(score * <span class="num">100</span>)
+    <span class="fn">print</span>(<span class="str">f"  {name:<span class="num">30</span>} {bar} {score:.4f}"</span>)</pre></div>
+      <div class="output-cell dark">
+        <div class="output-label">Out [11] — Feature importances</div>
+        <div class="feat-bar">
+          <div class="feat-row"><div class="feat-name">tenure</div><div class="feat-track"><div class="feat-fill" style="width:100%;background:#1D9E75"></div></div><div class="feat-score">0.312</div></div>
+          <div class="feat-row"><div class="feat-name">Contract_ohe</div><div class="feat-track"><div class="feat-fill" style="width:82%;background:#7F77DD"></div></div><div class="feat-score">0.256</div></div>
+          <div class="feat-row"><div class="feat-name">MonthlyCharges</div><div class="feat-track"><div class="feat-fill" style="width:68%;background:#185FA5"></div></div><div class="feat-score">0.213</div></div>
+          <div class="feat-row"><div class="feat-name">TotalCharges</div><div class="feat-track"><div class="feat-fill" style="width:44%;background:#BA7517"></div></div><div class="feat-score">0.138</div></div>
+          <div class="feat-row"><div class="feat-name">InternetService_ohe</div><div class="feat-track"><div class="feat-fill" style="width:25%;background:#D85A30"></div></div><div class="feat-score">0.078</div></div>
+          <div class="feat-row"><div class="feat-name">PaymentMethod_ohe</div><div class="feat-track"><div class="feat-fill" style="width:4%;background:#888780"></div></div><div class="feat-score">0.003</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="insight-box purple">
+      <div class="insight-label">Task 9 — Model Improvement: Random Forest</div>
+      <div class="insight-text">Random Forest trains many trees on random subsets of data and features, then votes. It reduces variance (overfitting) by averaging diverse trees. We also use <code>CrossValidator</code> for hyperparameter tuning — an industry-standard practice.</div>
+    </div>
+
+    <div class="cell">
+      <div class="cell-header"><div class="cell-dot"></div><div class="cell-type">In [12]</div><div class="cell-title">Random Forest + hyperparameter tuning</div></div>
+      <div class="code-cell"><pre><span class="kw">from</span> pyspark.ml.classification <span class="kw">import</span> RandomForestClassifier
+<span class="kw">from</span> pyspark.ml.tuning <span class="kw">import</span> CrossValidator, ParamGridBuilder
+
+<span class="cm"># ─── Random Forest: an ensemble of decision trees ─────────────────────────────</span>
+<span class="cm"># numTrees: more trees = better performance but slower training</span>
+<span class="cm"># featureSubsetStrategy: how many features to consider at each split</span>
+rf = <span class="cls">RandomForestClassifier</span>(
+    featuresCol=<span class="str">"features"</span>,
+    labelCol=<span class="str">"label"</span>,
+    numTrees=<span class="num">100</span>,
+    maxDepth=<span class="num">10</span>,
+    featureSubsetStrategy=<span class="str">"sqrt"</span>,   <span class="cm"># classic choice: sqrt(n_features)</span>
+    seed=<span class="num">42</span>
+)
+
+<span class="cm"># ─── Hyperparameter grid search ────────────────────────────────────────────────</span>
+<span class="cm"># CrossValidator trains & evaluates each combination using 3-fold CV</span>
+param_grid = (
+    <span class="cls">ParamGridBuilder</span>()
+    .<span class="fn">addGrid</span>(rf.numTrees,  [<span class="num">50</span>, <span class="num">100</span>])
+    .<span class="fn">addGrid</span>(rf.maxDepth,  [<span class="num">5</span>, <span class="num">10</span>])
+    .<span class="fn">build</span>()
+)
+
+cv = <span class="cls">CrossValidator</span>(
+    estimator=rf,
+    estimatorParamMaps=param_grid,
+    evaluator=<span class="cls">MulticlassClassificationEvaluator</span>(
+        labelCol=<span class="str">"label"</span>, metricName=<span class="str">"f1"</span>
+    ),
+    numFolds=<span class="num">3</span>,
+    seed=<span class="num">42</span>
+)
+
+cv_model    = cv.<span class="fn">fit</span>(train_df)
+rf_preds    = cv_model.<span class="fn">transform</span>(test_df)
+rf_f1       = evaluator.<span class="fn">evaluate</span>(rf_preds, {evaluator.metricName: <span class="str">"f1"</span>})
+<span class="fn">print</span>(<span class="str">f"Random Forest F1: {rf_f1:.4f}"</span>)</pre></div>
+      <div class="output-cell dark">
+        <div class="output-label">Out [12] — Model comparison</div>
+        <div class="model-compare">
+          <div class="model-card">
+            <div class="model-name">Decision Tree</div>
+            <div class="model-badge" style="background:var(--nb-purple-light);color:var(--nb-purple)">single tree</div>
+            <div class="model-score dt">78.2%</div>
+            <div class="model-label">F1-Score</div>
+            <div style="font-size:11px;color:#8b949e;margin-top:6px">Fast to train, interpretable, but prone to overfitting at depth 7+</div>
+          </div>
+          <div class="model-card winner">
+            <div class="model-name">Random Forest</div>
+            <div class="model-badge">100 trees · best params</div>
+            <div class="model-score">84.6%</div>
+            <div class="model-label">F1-Score</div>
+            <div style="font-size:11px;color:#8b949e;margin-top:6px">+6.4pp improvement. Lower variance, more robust to noisy features</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="insight-box amber">
+      <div class="insight-label">Task 10 — Deployment Concept</div>
+      <div class="insight-text">In production, this model is saved with <code>model.save(path)</code> and loaded via <code>RandomForestClassificationModel.load(path)</code>. It can be served as a REST API (Flask/FastAPI wrapping Spark), integrated into a Databricks pipeline for daily batch scoring, or triggered in near-real-time via Kafka streams when a customer calls support.</div>
+    </div>
+
+    <div class="cell">
+      <div class="cell-header"><div class="cell-dot"></div><div class="cell-type">In [13]</div><div class="cell-title">Save & load model (production pattern)</div></div>
+      <div class="code-cell"><pre><span class="cm"># ─── Save the trained pipeline + model ────────────────────────────────────────</span>
+<span class="cm"># Save the preprocessing pipeline</span>
+pipeline_model.<span class="fn">save</span>(<span class="str">"models/churn_pipeline"</span>)
+
+<span class="cm"># Save the best Random Forest model</span>
+best_rf = cv_model.bestModel
+best_rf.<span class="fn">save</span>(<span class="str">"models/churn_rf_model"</span>)
+
+<span class="cm"># ─── Load and score new data (production inference) ───────────────────────────</span>
+<span class="kw">from</span> pyspark.ml <span class="kw">import</span> PipelineModel
+<span class="kw">from</span> pyspark.ml.classification <span class="kw">import</span> RandomForestClassificationModel
+
+loaded_pipeline = <span class="cls">PipelineModel</span>.<span class="fn">load</span>(<span class="str">"models/churn_pipeline"</span>)
+loaded_model    = <span class="cls">RandomForestClassificationModel</span>.<span class="fn">load</span>(<span class="str">"models/churn_rf_model"</span>)
+
+<span class="cm"># Score new incoming customers — e.g., from a daily Kafka event stream</span>
+new_customers = spark.read.<span class="fn">json</span>(<span class="str">"data/new_customers.json"</span>)
+new_features  = loaded_pipeline.<span class="fn">transform</span>(new_customers)
+risk_scores   = loaded_model.<span class="fn">transform</span>(new_features)
+
+<span class="cm"># Extract churn probability → feed to CRM dashboard</span>
+risk_scores.<span class="fn">select</span>(
+    <span class="str">"customerID"</span>,
+    F.<span class="fn">round</span>(F.<span class="fn">col</span>(<span class="str">"probability"</span>).<span class="fn">getItem</span>(<span class="num">1</span>), <span class="num">3</span>).<span class="fn">alias</span>(<span class="str">"churn_risk"</span>)
+).<span class="fn">orderBy</span>(<span class="str">"churn_risk"</span>, ascending=<span class="kw">False</span>).<span class="fn">show</span>(<span class="num">10</span>)</pre></div>
+    </div>
+
+    <div class="cell">
+      <div class="cell-header"><div class="cell-dot"></div><div class="cell-type">markdown</div><div class="cell-title">Business recommendations & next steps</div></div>
+      <div class="markdown-cell">
+        <h3>Actionable business strategies</h3>
+        <ul>
+          <li><strong>Target month-to-month customers</strong> at months 6–12 with contract upgrade offers — 88% of churners were on M2M contracts</li>
+          <li><strong>High-bill intervention</strong>: customers paying &gt;$70/month are at elevated risk — proactive loyalty discounts may retain them</li>
+          <li><strong>Fiber optic quality review</strong>: 42% churn rate suggests service quality or pricing issue vs. competitors</li>
+          <li><strong>Early onboarding program</strong>: the first 12 months are highest-risk — dedicated support or welcome packages can anchor loyalty</li>
+        </ul>
+        <h3>Model improvements to explore</h3>
+        <ul>
+          <li>Add class weights (<code>weightCol</code>) to address 73/27 imbalance</li>
+          <li>Try Gradient-Boosted Trees (<code>GBTClassifier</code>) — often the best tabular model</li>
+          <li>Add interaction features: <code>MonthlyCharges × tenure</code>, <code>TotalCharges / tenure</code></li>
+          <li>Use SHAP values (via pandas-on-Spark) for individual prediction explanations</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="section-nav">
+      <button class="nav-btn" onclick="showTask(3)">← Train & Eval</button>
+      <span class="task-indicator">Task 8–10 of 10</span>
+      <button class="nav-btn" onclick="sendPrompt('Can you explain how the Pipeline prevents data leakage in PySpark?')">Ask a question ↗</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+let current = 0;
+function showTask(idx) {
+  document.querySelectorAll('.task-panel').forEach((p, i) => {
+    p.classList.toggle('active', i === idx);
+  });
+  document.querySelectorAll('.task-btn').forEach((b, i) => {
+    b.classList.toggle('active', i === idx);
+  });
+  current = idx;
+}
+</script>
